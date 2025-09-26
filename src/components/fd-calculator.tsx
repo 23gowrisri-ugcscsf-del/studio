@@ -15,6 +15,12 @@ import {
 } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
+import { PieChart, Pie, Cell, Tooltip } from "recharts";
 
 const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat("en-IN", {
@@ -22,7 +28,24 @@ const formatCurrency = (amount: number) => {
     currency: "INR",
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
+    currencyDisplay: "symbol",
   }).format(amount);
+};
+
+const chartData = [
+  { name: "Principal", value: 1000000, fill: "hsl(var(--chart-1))" },
+  { name: "Interest", value: 140086, fill: "hsl(var(--chart-2))" },
+];
+
+const chartConfig = {
+  principal: {
+    label: "Principal",
+    color: "hsl(var(--chart-1))",
+  },
+  interest: {
+    label: "Interest",
+    color: "hsl(var(--chart-2))",
+  },
 };
 
 export function FdCalculator() {
@@ -35,16 +58,13 @@ export function FdCalculator() {
   const duration = "2Y 0M 1D";
   const maturityDate = new Date("2027-09-27");
 
+  chartData[0].value = amount;
+  chartData[1].value =
+    maturityAmount - amount > 0 ? maturityAmount - amount : totalInterest;
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
       <div className="lg:col-span-2 space-y-8">
-        <Tabs defaultValue="general">
-          <TabsList className="grid w-full grid-cols-2 max-w-xs">
-            <TabsTrigger value="general">General</TabsTrigger>
-            <TabsTrigger value="senior_citizen">Senior Citizen</TabsTrigger>
-          </TabsList>
-        </Tabs>
-
         <div>
           <label
             htmlFor="amount"
@@ -122,6 +142,36 @@ export function FdCalculator() {
             </Card>
           </div>
         </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Maturity Amount Breakdown</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ChartContainer
+              config={chartConfig}
+              className="mx-auto aspect-square h-[250px]"
+            >
+              <PieChart>
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent hideLabel />}
+                />
+                <Pie
+                  data={chartData}
+                  dataKey="value"
+                  nameKey="name"
+                  innerRadius={60}
+                  strokeWidth={5}
+                >
+                  {chartData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.fill} />
+                  ))}
+                </Pie>
+              </PieChart>
+            </ChartContainer>
+          </CardContent>
+        </Card>
       </div>
       <Card className="bg-primary text-primary-foreground">
         <CardContent className="p-6 space-y-4">
@@ -141,11 +191,15 @@ export function FdCalculator() {
           </div>
           <div className="flex justify-between items-baseline">
             <p className="text-sm">Maturity Amount:</p>
-            <p className="text-lg font-semibold">{formatCurrency(maturityAmount)}</p>
+            <p className="text-lg font-semibold">
+              {formatCurrency(maturityAmount)}
+            </p>
           </div>
           <div className="flex justify-between items-baseline">
             <p className="text-sm">Total Interest:</p>
-            <p className="text-lg font-semibold">{formatCurrency(totalInterest)}</p>
+            <p className="text-lg font-semibold">
+              {formatCurrency(totalInterest)}
+            </p>
           </div>
           <div className="flex justify-between items-baseline">
             <p className="text-sm">Duration:</p>
