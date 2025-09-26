@@ -139,48 +139,7 @@ export function FdCalculator() {
         </Card>
       </div>
       <Card className="bg-primary text-primary-foreground">
-        <CardContent className="p-6 space-y-4">
-          <div className="flex justify-between items-baseline">
-            <p className="text-sm">Interest Rate:</p>
-            <p className="text-2xl font-bold">
-              {interestRate.toFixed(2)}%{" "}
-              <span className="text-sm font-normal">Per Annum</span>
-            </p>
-          </div>
-          <div className="flex justify-between items-baseline">
-            <p className="text-sm">Effective Yield:</p>
-            <p className="text-lg font-semibold">
-              {effectiveYield.toFixed(2)}%{" "}
-              <span className="text-sm font-normal">Per Annum</span>
-            </p>
-          </div>
-          <div className="flex justify-between items-baseline">
-            <p className="text-sm">Maturity Amount:</p>
-            <p className="text-lg font-semibold">
-              {formatCurrency(maturityAmount)}
-            </p>
-          </div>
-          <div className="flex justify-between items-baseline">
-            <p className="text-sm">Total Interest:</p>
-            <p className="text-lg font-semibold">
-              {formatCurrency(totalInterest)}
-            </p>
-          </div>
-          <div className="flex justify-between items-baseline">
-            <p className="text-sm">Duration:</p>
-            <p className="text-lg font-semibold flex items-center gap-2">
-              {duration}
-              <Edit2 className="w-4 h-4 cursor-pointer" />
-            </p>
-          </div>
-          <div className="flex justify-between items-baseline">
-            <p className="text-sm">Maturity Date:</p>
-            <p className="text-lg font-semibold flex items-center gap-2">
-              {format(maturityDate, "dd MMM yyyy")}
-              <CalendarIcon className="w-4 h-4 cursor-pointer" />
-            </p>
-          </div>
-        </CardContent>
+        <CardContent className="p-6 space-y-4"></CardContent>
         <CardFooter className="p-6 pt-0">
           <Button
             variant="secondary"
