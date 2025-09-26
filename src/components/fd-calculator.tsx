@@ -1,10 +1,7 @@
+
 "use client";
 
-import { useState } from "react";
-import { format } from "date-fns";
-import { Calendar as CalendarIcon, Edit2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { useState, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -13,29 +10,23 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Slider } from "@/components/ui/slider";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-import { PieChart, Pie, Cell, Tooltip } from "recharts";
-
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-    currencyDisplay: "symbol",
-  }).format(amount);
-};
-
-const chartData = [
-  { name: "Principal", value: 1000000, fill: "hsl(var(--chart-1))" },
-  { name: "Interest", value: 140086, fill: "hsl(var(--chart-2))" },
-];
+import { PieChart, Pie, Cell } from "recharts";
 
 const chartConfig = {
   principal: {
@@ -49,57 +40,113 @@ const chartConfig = {
 };
 
 export function FdCalculator() {
-  const [amount, setAmount] = useState(1000000);
+  const [amount, setAmount] = useState(100000);
+  const [interestRate, setInterestRate] = useState(6.5);
+  const [period, setPeriod] = useState(5);
+  const [currency, setCurrency] = useState("INR");
+  const [payout, setPayout] =
+    useState<"on_maturity" | "monthly" | "quarterly">("on_maturity");
 
-  const interestRate = 6.6;
-  const effectiveYield = 6.99;
-  const maturityAmount = 1140086;
-  const totalInterest = 140086;
-  const duration = "2Y 0M 1D";
-  const maturityDate = new Date("2027-09-27");
+  const [maturityAmount, setMaturityAmount] = useState(0);
+  const [totalInterest, setTotalInterest] = useState(0);
 
-  chartData[0].value = amount;
-  chartData[1].value =
-    maturityAmount - amount > 0 ? maturityAmount - amount : totalInterest;
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: currency,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(value);
+  };
+
+  useEffect(() => {
+    const principal = amount;
+    const rate = interestRate / 100;
+    const years = period;
+
+    let n = 1; // Compounding frequency
+    if (payout === "quarterly") {
+      n = 4;
+    } else if (payout === "monthly") {
+      n = 12;
+    }
+    // 'on_maturity' is typically compounded quarterly or annually. Let's assume annually for simplicity if not quarterly/monthly.
+    if (payout === 'on_maturity') {
+        n = 4; // Assuming quarterly compounding for 'on maturity' for a standard calculation
+    }
+
+
+    const calculatedMaturityAmount = principal * Math.pow(1 + rate / n, n * years);
+    const calculatedTotalInterest = calculatedMaturityAmount - principal;
+
+    setMaturityAmount(calculatedMaturityAmount);
+    setTotalInterest(calculatedTotalInterest);
+  }, [amount, interestRate, period, payout]);
+
+  const chartData = [
+    { name: "Principal", value: amount, fill: "hsl(var(--chart-1))" },
+    {
+      name: "Interest",
+      value: totalInterest > 0 ? totalInterest : 1,
+      fill: "hsl(var(--chart-2))",
+    },
+  ];
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
       <div className="lg:col-span-2 space-y-8">
-        <div>
-          <label
-            htmlFor="amount"
-            className="text-sm font-medium text-foreground"
-          >
-            Amount to be saved
-          </label>
-          <div className="flex items-center gap-4 mt-2">
-            <Slider
-              id="amount"
-              min={10000}
-              max={5000000}
-              step={10000}
-              value={[amount]}
-              onValueChange={(value) => setAmount(value[0])}
-            />
-            <div className="w-32 text-right border rounded-md px-3 py-1.5 text-sm">
-              {formatCurrency(amount)}
+        <div className="grid md:grid-cols-2 gap-6">
+          <div className="space-y-2">
+            <Label htmlFor="amount">Investment Amount</Label>
+            <div className="flex items-center gap-2">
+               <Select value={currency} onValueChange={setCurrency}>
+                <SelectTrigger className="w-24">
+                  <SelectValue placeholder="Currency" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="INR">₹ (INR)</SelectItem>
+                  <SelectItem value="USD">$ (USD)</SelectItem>
+                </SelectContent>
+              </Select>
+              <Input
+                id="amount"
+                type="number"
+                value={amount}
+                onChange={(e) => setAmount(Number(e.target.value))}
+                placeholder="e.g., 100000"
+              />
             </div>
           </div>
-          <p className="text-xs text-muted-foreground mt-1 text-right w-32 ml-auto">
-            {new Intl.NumberFormat("en-IN", {
-              notation: "compact",
-              compactDisplay: "long",
-            })
-              .format(amount)
-              .replace("lakh", "Lakh")}
-          </p>
+          <div className="space-y-2">
+            <Label htmlFor="interestRate">Annual Interest Rate (%)</Label>
+            <Input
+              id="interestRate"
+              type="number"
+              value={interestRate}
+              onChange={(e) => setInterestRate(Number(e.target.value))}
+              placeholder="e.g., 6.5"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="period">Period (in years)</Label>
+          <Input
+            id="period"
+            type="number"
+            value={period}
+            onChange={(e) => setPeriod(Number(e.target.value))}
+            placeholder="e.g., 5"
+          />
         </div>
 
         <div>
-          <label className="text-sm font-medium text-foreground">
-            Interest Payout
-          </label>
-          <Tabs defaultValue="on_maturity" className="mt-2">
+          <Label>Interest Payout</Label>
+           <Tabs
+            defaultValue="on_maturity"
+            onValueChange={(value) => setPayout(value as "on_maturity" | "monthly" | "quarterly")}
+            className="mt-2"
+          >
             <TabsList>
               <TabsTrigger value="on_maturity">On Maturity</TabsTrigger>
               <TabsTrigger value="monthly">Monthly</TabsTrigger>
@@ -120,7 +167,10 @@ export function FdCalculator() {
               <PieChart>
                 <ChartTooltip
                   cursor={false}
-                  content={<ChartTooltipContent hideLabel />}
+                  content={<ChartTooltipContent 
+                    hideLabel
+                    formatter={(value, name) => [formatCurrency(value as number), name]}
+                  />}
                 />
                 <Pie
                   data={chartData}
@@ -138,8 +188,27 @@ export function FdCalculator() {
           </CardContent>
         </Card>
       </div>
-      <Card className="bg-primary text-primary-foreground">
-        <CardContent className="p-6 space-y-4"></CardContent>
+      <Card className="bg-primary text-primary-foreground sticky top-8">
+         <CardHeader>
+          <CardTitle className="text-primary-foreground">Results</CardTitle>
+          <CardDescription className="text-primary-foreground/80">
+            Your estimated returns.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-6 space-y-4">
+          <div className="flex justify-between items-center">
+            <span className="text-primary-foreground/80">Principal Amount</span>
+            <span className="font-semibold text-lg">{formatCurrency(amount)}</span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-primary-foreground/80">Total Interest</span>
+            <span className="font-semibold text-lg">{formatCurrency(totalInterest)}</span>
+          </div>
+          <div className="flex justify-between items-center text-xl">
+            <span className="text-primary-foreground/80 font-semibold">Maturity Amount</span>
+            <span className="font-bold">{formatCurrency(maturityAmount)}</span>
+          </div>
+        </CardContent>
         <CardFooter className="p-6 pt-0">
           <Button
             variant="secondary"
