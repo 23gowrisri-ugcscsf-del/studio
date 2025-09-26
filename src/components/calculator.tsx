@@ -5,6 +5,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { CalculatorIcon, RefreshCw, Sparkles, TrendingUp } from "lucide-react";
+import { Pie, PieChart, Cell } from "recharts";
+
 
 import { Button } from "@/components/ui/button";
 import {
@@ -28,6 +30,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
+} from "@/components/ui/chart";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 
@@ -54,6 +63,17 @@ const formSchema = z.object({
 type CalculationResult = {
   maturityAmount: number;
   totalInterest: number;
+};
+
+const chartConfig = {
+  principal: {
+    label: "Principal",
+    color: "hsl(var(--chart-1))",
+  },
+  interest: {
+    label: "Interest",
+    color: "hsl(var(--chart-2))",
+  },
 };
 
 export function Calculator() {
@@ -127,6 +147,13 @@ export function Calculator() {
       maximumFractionDigits: 2,
     }).format(amount);
   };
+
+  const chartData = calculationResult
+  ? [
+      { name: "Principal", value: form.getValues("principal"), fill: chartConfig.principal.color },
+      { name: "Interest", value: calculationResult.totalInterest, fill: chartConfig.interest.color },
+    ]
+  : [];
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start max-w-6xl mx-auto">
@@ -252,20 +279,56 @@ export function Calculator() {
                   <Skeleton className="h-8 w-2/3" />
                 </>
               ) : calculationResult && (
-                <>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Invested Amount</p>
-                    <p className="text-2xl font-semibold">{formatCurrency(form.getValues("principal"))}</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                  <div className="space-y-4">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Invested Amount</p>
+                      <p className="text-2xl font-semibold">{formatCurrency(form.getValues("principal"))}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Total Interest Earned</p>
+                      <p className="text-2xl font-semibold text-green-600">{formatCurrency(calculationResult.totalInterest)}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Maturity Amount</p>
+                      <p className="text-3xl font-bold text-primary">{formatCurrency(calculationResult.maturityAmount)}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Total Interest Earned</p>
-                    <p className="text-2xl font-semibold text-green-600">{formatCurrency(calculationResult.totalInterest)}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Maturity Amount</p>
-                    <p className="text-3xl font-bold text-primary">{formatCurrency(calculationResult.maturityAmount)}</p>
-                  </div>
-                </>
+                  <ChartContainer config={chartConfig} className="mx-auto aspect-square h-[250px]">
+                    <PieChart>
+                      <ChartTooltip
+                        content={<ChartTooltipContent nameKey="name" formatter={(value) => formatCurrency(value)} />}
+                      />
+                      <Pie data={chartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} innerRadius={50} labelLine={false} label={({
+                          cx,
+                          cy,
+                          midAngle,
+                          innerRadius,
+                          outerRadius,
+                          percent,
+                        }) => {
+                          const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+                          const x = cx + radius * Math.cos(-midAngle * (Math.PI / 180));
+                          const y = cy + radius * Math.sin(-midAngle * (Math.PI / 180));
+                          return (
+                            <text x={x} y={y} fill="white" textAnchor={x > cx ? 'start' : 'end'} dominantBaseline="central">
+                              {`${(percent * 100).toFixed(0)}%`}
+                            </text>
+                          );
+                        }}>
+                        {chartData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.fill} />
+                        ))}
+                      </Pie>
+                      <ChartLegend
+                        content={<ChartLegendContent />}
+                        layout="vertical"
+                        verticalAlign="middle"
+                        align="right"
+                      />
+                    </PieChart>
+                  </ChartContainer>
+                </div>
               )}
             </CardContent>
           </Card>
