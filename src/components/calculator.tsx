@@ -143,6 +143,7 @@ export function Calculator() {
     return new Intl.NumberFormat("en-IN", {
       style: "currency",
       currency: "INR",
+      currencyDisplay: "symbol",
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(amount);
