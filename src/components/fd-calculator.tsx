@@ -108,41 +108,6 @@ export function FdCalculator() {
           </Tabs>
         </div>
 
-        <div>
-          <h3 className="text-sm font-medium text-foreground">
-            Find the best interest rates and duration
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
-            <Card className="hover:border-primary/50 cursor-pointer">
-              <CardContent className="p-4">
-                <p className="text-xl font-semibold">6.40%</p>
-                <p className="text-xs text-muted-foreground">
-                  For Tenure of 18M to 2Y
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="border-primary ring-1 ring-primary relative">
-              <Badge className="absolute -top-2 right-4 bg-green-500 text-white">
-                HIGHEST
-              </Badge>
-              <CardContent className="p-4">
-                <p className="text-xl font-semibold">6.60%</p>
-                <p className="text-xs text-muted-foreground">
-                  For Tenure of 2Y 1D to 10Y
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="hover:border-primary/50 cursor-pointer">
-              <CardContent className="p-4">
-                <p className="text-xl font-semibold">6.60%</p>
-                <p className="text-xs text-muted-foreground">
-                  For Tenure of Tax Saver FD(5Y)
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-
         <Card>
           <CardHeader>
             <CardTitle>Maturity Amount Breakdown</CardTitle>
