@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useCallback } from "react";
 import {
   Card,
   CardContent,
@@ -59,7 +59,7 @@ export function FdCalculator() {
     }).format(value);
   };
 
-  useEffect(() => {
+  const calculateFd = useCallback(() => {
     const principal = amount;
     const rate = interestRate / 100;
     const years = period;
@@ -70,11 +70,10 @@ export function FdCalculator() {
     } else if (payout === "monthly") {
       n = 12;
     }
-    // 'on_maturity' is typically compounded quarterly or annually. Let's assume annually for simplicity if not quarterly/monthly.
+    // 'on_maturity' is typically compounded quarterly or annually. Let's assume quarterly for this calculation.
     if (payout === 'on_maturity') {
-        n = 4; // Assuming quarterly compounding for 'on maturity' for a standard calculation
+        n = 4;
     }
-
 
     const calculatedMaturityAmount = principal * Math.pow(1 + rate / n, n * years);
     const calculatedTotalInterest = calculatedMaturityAmount - principal;
@@ -82,6 +81,7 @@ export function FdCalculator() {
     setMaturityAmount(calculatedMaturityAmount);
     setTotalInterest(calculatedTotalInterest);
   }, [amount, interestRate, period, payout]);
+
 
   const chartData = [
     { name: "Principal", value: amount, fill: "hsl(var(--chart-1))" },
@@ -99,7 +99,7 @@ export function FdCalculator() {
           <div className="space-y-2">
             <Label htmlFor="amount">Investment Amount</Label>
             <div className="flex items-center gap-2">
-               <Select value={currency} onValueChange={setCurrency}>
+               <Select value={currency} onValuechange={setCurrency}>
                 <SelectTrigger className="w-24">
                   <SelectValue placeholder="Currency" />
                 </SelectTrigger>
@@ -213,6 +213,7 @@ export function FdCalculator() {
           <Button
             variant="secondary"
             className="w-full bg-white text-primary hover:bg-white/90"
+            onClick={calculateFd}
           >
             GET STARTED NOW
           </Button>
